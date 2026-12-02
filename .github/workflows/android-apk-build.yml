@@ -14,7 +14,7 @@ jobs:
   build:
     name: Build Kingdom Dominion APK
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
 
     container:
       image: barichello/godot-ci:4.3
@@ -91,13 +91,17 @@ jobs:
           mkdir -p build
 
       - name: Install Android build template
-        timeout-minutes: 10
+        timeout-minutes: 25
         shell: bash
         run: |
           set -euo pipefail
 
-          godot --headless --path . \
+          echo "Installing Godot Android build template..."
+
+          godot --headless --verbose --path . \
             --install-android-build-template
+
+          echo "Android build template installation completed."
 
       - name: Export Android APK
         timeout-minutes: 20
@@ -105,10 +109,14 @@ jobs:
         run: |
           set -euo pipefail
 
+          echo "Starting Android APK export..."
+
           timeout 18m godot --headless --verbose --path . \
             --export-debug "Android" \
             build/KingdomDominion-debug.apk \
             2>&1 | tee build/android-export.log
+
+          echo "Android APK export completed."
 
       - name: Verify APK
         shell: bash
@@ -118,7 +126,6 @@ jobs:
           test -s build/KingdomDominion-debug.apk
 
           file build/KingdomDominion-debug.apk
-
           ls -lh build/KingdomDominion-debug.apk
 
           echo "APK successfully generated."
@@ -130,3 +137,4 @@ jobs:
           path: build/KingdomDominion-debug.apk
           if-no-files-found: error
           retention-days: 7
+          
