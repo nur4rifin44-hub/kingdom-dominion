@@ -1,0 +1,23 @@
+
+name: KINGDOM DOMINION - Godot Validation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Check Godot version
+        run: godot --version
+
+      - name: Validate project
+        run: godot --headless --path . --editor --quit
+        
