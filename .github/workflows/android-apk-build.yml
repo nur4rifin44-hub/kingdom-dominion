@@ -3,7 +3,8 @@ name: KINGDOM DOMINION - Android APK Build
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -11,25 +12,46 @@ permissions:
 
 jobs:
   build:
+    name: Build Kingdom Dominion APK
     runs-on: ubuntu-latest
+
     container:
       image: barichello/godot-ci:4.3
+
     env:
       HOME: /root
 
     steps:
+      # 1. Mengambil source code dari GitHub
       - name: Checkout project
         uses: actions/checkout@v4
 
+      # 2. Membuat folder hasil build
       - name: Create build directory
         run: mkdir -p build
 
+      # 3. Import dan validasi project Godot
+      - name: Import Godot project
+        run: godot --headless --editor --path . --quit
+
+      # 4. Memasang Android build template
+      - name: Install Android build template
+        run: godot --headless --editor --path . --install-android-build-template --quit
+
+      # 5. Membuat APK Android
       - name: Build Android APK
         run: godot --headless --path . --export-debug "Android" build/KingdomDominion-debug.apk
 
+      # 6. Memeriksa hasil APK
+      - name: Verify APK
+        run: test -s build/KingdomDominion-debug.apk
+
+      # 7. Mengunggah APK agar bisa diunduh
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Kingdom-Dominion-Android-APK
           path: build/KingdomDominion-debug.apk
+          if-no-files-found: error
+          retention-days: 7
           
