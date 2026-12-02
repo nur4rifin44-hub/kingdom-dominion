@@ -1,0 +1,33 @@
+
+name: KINGDOM DOMINION - Android APK Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Create build directory
+        run: mkdir -p build
+
+      - name: Build Android APK
+        run: godot --headless --path . --export-debug "Android" build/KingdomDominion-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kingdom-Dominion-Android-APK
+          path: build/KingdomDominion-debug.apk
+          
