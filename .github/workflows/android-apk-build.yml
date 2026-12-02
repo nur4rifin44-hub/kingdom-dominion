@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.3
+    env:
+      HOME: /root
 
     steps:
       - name: Checkout project
