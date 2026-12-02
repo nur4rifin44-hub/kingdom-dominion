@@ -36,8 +36,10 @@ jobs:
 
       - name: Install Android SDK packages
         timeout-minutes: 10
+        shell: bash
         run: |
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+
           sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "build-tools;34.0.0" \
@@ -55,8 +57,10 @@ jobs:
 
       - name: Install Android build template and export APK
         timeout-minutes: 20
+        shell: bash
         run: |
           set -o pipefail
+
           timeout 18m godot --headless --verbose --path . \
             --install-android-build-template \
             --export-debug "Android" \
