@@ -20,33 +20,36 @@ jobs:
 
     env:
       HOME: /root
+      ANDROID_HOME: /usr/lib/android-sdk
+      ANDROID_SDK_ROOT: /usr/lib/android-sdk
 
     steps:
-      # 1. Mengambil source code dari GitHub
       - name: Checkout project
         uses: actions/checkout@v4
 
-      # 2. Membuat folder hasil build
+      - name: Check Godot version
+        run: godot --version
+
+      - name: Install required Android SDK packages
+        run: |
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+
       - name: Create build directory
         run: mkdir -p build
 
-      # 3. Import dan validasi project Godot
-      - name: Import Godot project
+      - name: Import and validate Godot project
         run: godot --headless --editor --path . --quit
 
-      # 4. Memasang Android build template
-      - name: Install Android build template
-        run: godot --headless --editor --path . --install-android-build-template --quit
-
-      # 5. Membuat APK Android
       - name: Build Android APK
-        run: godot --headless --path . --export-debug "Android" build/KingdomDominion-debug.apk
+        run: godot --headless --path . --install-android-build-template --export-debug "Android" build/KingdomDominion-debug.apk
 
-      # 6. Memeriksa hasil APK
       - name: Verify APK
-        run: test -s build/KingdomDominion-debug.apk
+        run: |
+          test -s build/KingdomDominion-debug.apk
+          file build/KingdomDominion-debug.apk
+          ls -lh build/KingdomDominion-debug.apk
 
-      # 7. Mengunggah APK agar bisa diunduh
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
