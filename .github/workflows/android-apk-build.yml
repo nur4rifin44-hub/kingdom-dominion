@@ -14,6 +14,7 @@ jobs:
   build:
     name: Build Kingdom Dominion APK
     runs-on: ubuntu-latest
+    timeout-minutes: 35
 
     container:
       image: barichello/godot-ci:4.3
@@ -34,6 +35,7 @@ jobs:
           sdkmanager --version
 
       - name: Install Android SDK packages
+        timeout-minutes: 10
         run: |
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
           sdkmanager --sdk_root="$ANDROID_HOME" \
@@ -41,21 +43,22 @@ jobs:
             "build-tools;34.0.0" \
             "platforms;android-34" \
             "cmdline-tools;latest" \
+            "cmake;3.10.2.4988404" \
             "ndk;23.2.8568313"
 
       - name: Create build directory
         run: mkdir -p build
 
       - name: Import and validate Godot project
+        timeout-minutes: 5
         run: godot --headless --editor --path . --quit
 
-      - name: Install Godot Android build template
-        run: godot --headless --verbose --path . --install-android-build-template
-
-      - name: Export Android APK
+      - name: Install Android build template and export APK
+        timeout-minutes: 20
         run: |
           set -o pipefail
-          godot --headless --verbose --path . \
+          timeout 18m godot --headless --verbose --path . \
+            --install-android-build-template \
             --export-debug "Android" \
             build/KingdomDominion-debug.apk \
             2>&1 | tee build/android-export.log
