@@ -89,7 +89,7 @@ func _draw() -> void:
             ])
             var shade := Color("#34564a") if (x + y) % 2 == 0 else Color("#3b604f")
             draw_colored_polygon(points, shade)
-            draw_polyline(PackedVector2Array(points + [points[0]]), Color("#6d9271"), 1.0)
+            draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3], points[0]]), Color("#6d9271"), 1.0)
 
     for building in buildings:
         _draw_building(building)
